@@ -3,7 +3,23 @@
 #include <Wire.h>
 
 bool BR_INA228::begin() {
-    return Wire.begin();
+
+    // Initialize I2C bus once
+    static bool wireInitialized = false;
+
+    if (!wireInitialized) {
+        if (!Wire.begin())
+            return false;
+
+        wireInitialized = true;
+    }
+
+    // Check whether INA228 responds at its assigned address
+    uint8_t adr = static_cast<uint8_t>(_address);
+
+    Wire.beginTransmission(adr);
+
+    return (Wire.endTransmission() == 0);
 }
 
 BR_INA228::BR_INA228(Addresses adr) {
